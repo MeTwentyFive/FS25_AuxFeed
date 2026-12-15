@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<modDesc descVersion="105">
+    <author>AUX Feed</author>
+    <version>0.1.5.1</version>
+    <title><en>AUX Feed</en></title>
+    <description><en>Add an optional AUX Feed retrofit to compatible base-game bulk tippers. Park at a compatible unloading point, select AUX Feed (Daily), and unhitch to top up the receiver at 06:00.</en></description>
+    <iconFilename>icon.dds</iconFilename>
+    <multiplayer supported="false"/>
+    <l10n>
+        <text name="auxFeed_config"><en>AUX Feed</en></text>
+        <text name="auxFeed_mode"><en>AUX Feed (Daily)</en></text>
+        <text name="auxFeed_installed"><en>Installed</en></text>
+        <text name="auxFeed_bulkBody"><en>Requires a bulk tipper body. Select a bulk body before buying this upgrade.</en></text>
+        <text name="auxFeed_standard"><en>Standard</en></text>
+        <text name="auxFeed_armed"><en>Armed for 06:00</en></text>
+        <text name="auxFeed_attached"><en>Unhitch at an unloading point to arm</en></text>
+        <text name="auxFeed_invalid"><en>No valid tip point</en></text>
+        <text name="auxFeed_empty"><en>Trailer empty</en></text>
+        <text name="auxFeed_status"><en>AUX Feed</en></text>
+        <text name="auxFeed_confirmation"><en>%s — AUX Feed: %s</en></text>
+        <text name="auxFeed_reminder"><en>AUX Feed skipped on %d trailer(s). No valid tip point. Check vehicle info.</en></text>
+        <text name="auxFeed_lastReminder"><en>AUX Feed skipped on %d trailer(s). Reminders now paused for %d. Check vehicle info.</en></text>
+    </l10n>
+    <specializations>
+        <specialization name="dailyFeeder" className="DailyFeeder" filename="scripts/DailyFeeder.lua"/>
+    </specializations>
+</modDesc>
