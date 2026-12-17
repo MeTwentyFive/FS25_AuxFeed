@@ -4,7 +4,7 @@
     <version>0.1.5.1</version>
     <title><en>AUX Feed</en></title>
     <description><en>Add an optional AUX Feed retrofit to compatible base-game bulk tippers. Park at a compatible unloading point, select AUX Feed (Daily), and unhitch to top up the receiver at 06:00.</en></description>
-    <iconFilename>icon.dds</iconFilename>
+    <iconFilename>icon_AuxFeed.dds</iconFilename>
     <multiplayer supported="false"/>
     <l10n>
         <text name="auxFeed_config"><en>AUX Feed</en></text>

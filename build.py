@@ -7,7 +7,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 def main():
     source = Path(__file__).resolve().parent
     archive = source / "dist" / "FS25_AuxFeed.zip"
-    files = ("README.txt", "icon.dds", "modDesc.xml", "scripts/DailyFeeder.lua")
+    files = ("README.txt", "icon_AuxFeed.dds", "modDesc.xml", "scripts/DailyFeeder.lua")
     archive.parent.mkdir(exist_ok=True)
 
     with ZipFile(archive, "w", compression=ZIP_DEFLATED) as mod_zip:
