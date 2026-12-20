@@ -11,6 +11,10 @@ local function selected(vehicle)
         and vehicle.spec_trailer.preferedTipSideIndex == vehicle.auxFeed.sideIndex
 end
 
+local function parkedFeeder(vehicle)
+    return selected(vehicle) and vehicle:getAttacherVehicle() == nil
+end
+
 local function notify(text, warning)
     local level = warning and FSBaseMission.INGAME_NOTIFICATION_CRITICAL
         or FSBaseMission.INGAME_NOTIFICATION_INFO
@@ -321,17 +325,21 @@ function FeederConfiguration:onPostLoad(vehicle, configId)
     end
     -- Inspect the body the game actually built. Store XML positions do not
     -- necessarily match the configuration selected by a shop preset.
-    local hasBulkDischarge = false
-    for _, side in ipairs(trailer.tipSides) do
+    local rearTipSideIndex
+    local rearTipSideName = g_i18n:getText("info_tipSideBack")
+    for index, side in ipairs(trailer.tipSides) do
         if side.canTip and side.dischargeNodeIndex ~= nil then
             local node = vehicle:getDischargeNodeByIndex(side.dischargeNodeIndex)
             if node ~= nil and node.raycast ~= nil and node.raycast.node ~= nil and node.raycast.node ~= 0 then
-                hasBulkDischarge = true
-                break
+                rearTipSideIndex = rearTipSideIndex or index
+                if side.name == rearTipSideName then
+                    rearTipSideIndex = index
+                    break
+                end
             end
         end
     end
-    if not hasBulkDischarge then
+    if rearTipSideIndex == nil then
         return
     end
     local sideIndex = trailer.tipSideCount + 1
@@ -345,14 +353,19 @@ function FeederConfiguration:onPostLoad(vehicle, configId)
     configData[configId] = configData[configId] or {}
     local state = configData[configId]
     state.sideIndex = sideIndex
+    state.rearTipSideIndex = rearTipSideIndex
     state.reminders = state.reminders or 0
     vehicle.auxFeed = state
 
-    -- A selectable tip side with no moving parts or stock discharge permissions.
+    -- AutoDrive probes these entries directly. Give it the actual rear node;
+    -- stock tipping still runs against the original side and its animations.
+    local rearSide = trailer.tipSides[rearTipSideIndex]
     trailer.tipSides[sideIndex] = {
         index = sideIndex,
         name = i18n:getText("auxFeed_mode"),
-        canTip = false,
+        canTip = rearSide.canTip,
+        canTipIfEmpty = rearSide.canTipIfEmpty,
+        dischargeNodeIndex = rearSide.dischargeNodeIndex,
         fillLevel = {},
         animation = {},
         animationNodes = {},
@@ -362,6 +375,7 @@ function FeederConfiguration:onPostLoad(vehicle, configId)
     trailer.tipSideCount = sideIndex
 
     for _, name in ipairs({"setPreferedTipSide", "startTipping", "setDischargeState",
+        "getCanDischargeToObject", "getCanDischargeToGround",
         "updateTrailerAutomaticRedischarge", "showInfo"}) do
         vehicle[name] = Utils.overwrittenFunction(vehicle[name], DailyFeeder[name])
     end
@@ -389,6 +403,7 @@ end
 
 function DailyFeeder:onPostDetach()
     if self.isServer and selected(self) then
+        self:setManualDischargeState(Dischargeable.DISCHARGE_STATE_OFF)
         self.auxFeed.binding = nil
         self.auxFeedTarget = nil
         refreshParking(self)
@@ -402,28 +417,58 @@ end
 
 function DailyFeeder:setPreferedTipSide(superFunc, index, ...)
     local state = self.auxFeed
-    if state ~= nil and index == state.sideIndex and not selected(self) then
+    local trailer = self.spec_trailer
+    local wasSelected = selected(self)
+    local selectFeeder = index == state.sideIndex
+    if selectFeeder and not wasSelected then
         self:setManualDischargeState(Dischargeable.DISCHARGE_STATE_OFF)
     end
-    local result = superFunc(self, index, ...)
-    state.selected = selected(self)
+    if wasSelected then
+        trailer.preferedTipSideIndex = state.rearTipSideIndex
+    end
+    local result = superFunc(self, selectFeeder and state.rearTipSideIndex or index, ...)
+    if selectFeeder then
+        trailer.preferedTipSideIndex = state.sideIndex
+    end
+    state.selected = selectFeeder
     return result
 end
 
 function DailyFeeder:startTipping(superFunc, index, ...)
+    if parkedFeeder(self) then
+        return
+    end
     if not selected(self) then
         return superFunc(self, index, ...)
     end
+    local trailer = self.spec_trailer
+    local state = self.auxFeed
+    local tipSide = index
+    if tipSide == nil or tipSide == state.sideIndex then
+        tipSide = state.rearTipSideIndex
+    end
+    trailer.preferedTipSideIndex = tipSide
+    local result = superFunc(self, tipSide, ...)
+    trailer.preferedTipSideIndex = state.sideIndex
+    return result
 end
 
 function DailyFeeder:setDischargeState(superFunc, state, ...)
-    if not selected(self) or state == Dischargeable.DISCHARGE_STATE_OFF then
+    if not parkedFeeder(self) or state == Dischargeable.DISCHARGE_STATE_OFF then
         return superFunc(self, state, ...)
     end
 end
 
+function DailyFeeder:getCanDischargeToObject(superFunc, ...)
+    return not parkedFeeder(self) and superFunc(self, ...)
+end
+
+function DailyFeeder:getCanDischargeToGround(superFunc, ...)
+    return not parkedFeeder(self) and superFunc(self, ...)
+end
+
 function DailyFeeder:updateTrailerAutomaticRedischarge(superFunc, ...)
-    if not selected(self) then
+    if not parkedFeeder(self) then
         return superFunc(self, ...)
     end
 end

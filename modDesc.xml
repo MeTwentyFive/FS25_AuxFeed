@@ -1,9 +1,16 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
-<modDesc descVersion="105">
-    <author>AUX Feed</author>
-    <version>0.1.5.1</version>
+<modDesc descVersion="117">
+    <author>TwentyFive</author>
+    <version>1.0.0.0</version>
     <title><en>AUX Feed</en></title>
-    <description><en>Add an optional AUX Feed retrofit to compatible base-game bulk tippers. Park at a compatible unloading point, select AUX Feed (Daily), and unhitch to top up the receiver at 06:00.</en></description>
+    <description>
+        <en><![CDATA[Add an optional AUX Feed retrofit to compatible base-game bulk tippers. Position the outlet you want to use over a compatible unloading trigger, select AUX Feed (Daily), and unhitch to top up the receiver at 06:00.
+
+When you unhitch, AUX Feed checks the trailer's outlets in their normal tip-side order and uses the first one that reaches a compatible trigger. This works with side outlets too. On the Lode King Distinction Triple Hopper, the order is front, middle, then rear. To use the middle or rear hopper, position it over the trigger with the earlier outlets clear of it. Once an outlet is chosen, AUX Feed checks that same outlet at refill time, even if the hopper runs empty. Hitch up and park again to choose another outlet. If no outlet was found when you unhitched, AUX Feed looks again at refill time.]]></en>
+        <de><![CDATA[Rüste kompatible Kippanhänger des Basisspiels für die automatische Nachfüllung nach. Positioniere den gewünschten Auslass über einer geeigneten Entladestelle, wähle „AUX Feed (Daily)“ und kupple den Anhänger ab. Die Entladestelle wird täglich um 06:00 Uhr aufgefüllt.
+
+Beim Abkuppeln prüft AUX Feed die Auslässe in der üblichen Reihenfolge der Abkippseiten und verwendet den ersten Auslass, der eine geeignete Entladestelle erreicht. Das funktioniert auch mit seitlichen Auslässen. Beim Lode King Distinction Triple Hopper ist die Reihenfolge vorne, Mitte, hinten. Für die mittlere oder hintere Kammer positionierst du den gewünschten Auslass über der Entladestelle, sodass die vorherigen Auslässe außerhalb liegen. Sobald ein Auslass gewählt ist, prüft AUX Feed beim Nachfüllen denselben Auslass, auch wenn die Kammer leer ist. Kupple den Anhänger an und stelle ihn neu ab, um einen anderen Auslass zu wählen. Wurde beim Abkuppeln kein Auslass gefunden, sucht AUX Feed beim Nachfüllen erneut.]]></de>
+    </description>
     <iconFilename>icon_AuxFeed.dds</iconFilename>
     <multiplayer supported="false"/>
     <l10n>
