@@ -39,3 +39,7 @@ the feeder to another unload point, hitch it and unhitch at the new location.
 
 AUX Feed supports compatible base-game bulk tippers and standard unload
 triggers in single-player.
+
+DEVELOPMENT
+From the source repository root, run luajit tests/daily_feeder.lua.
+The unit tests use simulated game callbacks and need no FS25 installation.
